@@ -11,6 +11,7 @@
 
 ## 日常使用
 
+- 开机自启动默认关闭。在「设置 → 启动」勾选「登录 Windows 时自动启动小窗」，下次登录当前 Windows 账户时小窗会自动打开。取消勾选即可关闭。通过小窗的「更改程序存放位置」移动 EXE 后，启动项会跟随新位置。若曾在 Windows 的「设置 → 应用 → 启动」中禁用小窗，也需要在那里重新启用。
 - 待办页可按清单筛选。在输入框写下标题、选好可写清单并按 Enter，即可添加待办。需要备注或截止日期时再打开编辑。离线改动会在联网后同步，发生冲突时可对照两端版本选择。
 - 邮件页缓存每个收件箱最近 50 封邮件。打开正文会标记已读，后台预取保留未读状态。逐封勾选或全选后，可批量标记已读，也可确认后移到各自邮箱的废纸篓。离线操作会在联网后提交。邮箱需要有可识别的废纸篓才能执行移动。
 - 阅读图文邮件时，内嵌图片会随正文显示。点「显示远程图片」可加载这封邮件引用的网站图片。旧版已缓存的纯文本仍可离线阅读，联网同步后会补回服务器保留的图文正文。
@@ -37,6 +38,7 @@
 ```powershell
 dotnet run --project src/NextcloudWidget.App
 dotnet run --project tests/CoreChecks
+dotnet run --project tests/ShortcutChecks
 dotnet run --project tests/TranslationChecks
 dotnet run --project tests/UpdateChecks
 dotnet publish src/NextcloudWidget.App -c Release -r win-x64 --self-contained true

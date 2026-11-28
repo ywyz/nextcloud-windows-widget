@@ -25,6 +25,7 @@ internal static class Program
         try
         {
             PortableLocationChecks.Run(root.FullName);
+            StartupRegistrationChecks.Run(root.FullName);
             string downloads = Path.Combine(root.FullName, "下载");
             Check(PortableLocation.IsInside(downloads, Path.Combine(downloads, "sub", "widget.exe")) &&
                 !PortableLocation.IsInside(downloads, Path.Combine(downloads + "-archive", "widget.exe")),

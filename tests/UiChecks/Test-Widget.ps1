@@ -161,7 +161,9 @@ try {
 
     Click (Item $main 'SettingsButton')
     $settings = Window '设置'
-    Click (Await 'translation configuration button' { Item $settings 'TranslationSettingsButton' })
+    $translation = Await 'translation configuration button' { Item $settings 'TranslationSettingsButton' }
+    if (Item $settings 'StartWithWindows') { throw 'StartWithWindows is offered for a custom profile.' }
+    Click $translation
     $config = Window '邮件翻译设置'
     Set-Field (Await 'translation endpoint field' { Item $config 'TranslationEndpoint' }) "http://127.0.0.1:$port/v1"
     Set-Field (Item $config 'TranslationModel') 'fixture-translator'

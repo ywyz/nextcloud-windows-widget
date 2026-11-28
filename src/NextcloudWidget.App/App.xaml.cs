@@ -113,14 +113,31 @@ public partial class App : Application
                 using var child = Process.Start(start);
                 if (child == null) throw new IOException("无法启动程序。");
                 started = true;
-                if (CustomProfile == null) DesktopShortcut.EnsureForCurrentUser(restartPath);
             }
             catch (Exception ex)
             {
-                string detail = started ? "已从新位置启动，但未能更新桌面快捷方式。" :
-                    "文件已复制，自动重启失败。请从新位置双击启动。";
-                MessageBox.Show($"{detail}\n{restartPath}\n{ex.Message}",
+                MessageBox.Show($"文件已复制，自动重启失败。请从新位置双击启动。\n{restartPath}\n{ex.Message}",
                     "程序存放位置", MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+            // Shortcut and startup registration are updated independently so one failure
+            // cannot prevent the other; each failure is reported precisely.
+            if (started && CustomProfile == null)
+            {
+                string? shortcutError = null, startupError = null;
+                try { DesktopShortcut.EnsureForCurrentUser(restartPath); }
+                catch (Exception ex) { shortcutError = ex.Message; }
+                try { StartupRegistration.Retarget(Environment.ProcessPath!, restartPath); }
+                catch (Exception ex) { startupError = ex.Message; }
+                if (shortcutError != null && startupError != null)
+                    MessageBox.Show($"已从新位置启动，但未能更新桌面快捷方式和登录 Windows 时自动启动。\n" +
+                        $"桌面快捷方式：{shortcutError}\n登录 Windows 时自动启动：{startupError}\n{restartPath}",
+                        "程序存放位置", MessageBoxButton.OK, MessageBoxImage.Information);
+                else if (shortcutError != null)
+                    MessageBox.Show($"已从新位置启动，但未能更新桌面快捷方式。\n{restartPath}\n{shortcutError}",
+                        "程序存放位置", MessageBoxButton.OK, MessageBoxImage.Information);
+                else if (startupError != null)
+                    MessageBox.Show($"已从新位置启动，但未能更新登录 Windows 时自动启动。\n{restartPath}\n{startupError}",
+                        "程序存放位置", MessageBoxButton.OK, MessageBoxImage.Information);
             }
         }
         base.OnExit(e);

@@ -3,6 +3,7 @@
   <ItemGroup>
     <Compile Include="../../src/NextcloudWidget.App/DesktopShortcut.cs" Link="DesktopShortcut.cs" />
     <Compile Include="../../src/NextcloudWidget.App/PortableLocation.cs" Link="PortableLocation.cs" />
+    <Compile Include="../../src/NextcloudWidget.App/StartupRegistration.cs" Link="StartupRegistration.cs" />
     <ProjectReference Include="../../src/NextcloudWidget.Updates/NextcloudWidget.Updates.csproj" />
   </ItemGroup>
 </Project>

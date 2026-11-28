@@ -18,6 +18,8 @@ internal sealed class SettingsDialog : WidgetDialog
     private readonly Button location = new() { Content = "更改程序存放位置…" };
     private readonly Button translation = new() { Content = "配置翻译模型…" };
     private readonly Button cancelUpdate = new() { Content = "取消更新", Visibility = Visibility.Collapsed };
+    private readonly CheckBox startup = new() { Content = "登录 Windows 时自动启动小窗" };
+    private readonly TextBlock startupStatus = Text("");
     private readonly TextBlock updateStatus = Text("");
     private readonly TextBlock transferDetails = Text("", 12);
     private readonly ProgressBar updateProgress = new() { Minimum = 0, Maximum = 100, Height = 7,
@@ -26,6 +28,7 @@ internal sealed class SettingsDialog : WidgetDialog
     private readonly CancellationTokenSource lifetime = new();
     private Version? displayedUpdate;
     private bool working;
+    private bool settingStartup;
 
     public SettingsDialog(MainWindow host, WidgetService service) : base(host, "设置", 410, Math.Min(565, SystemParameters.WorkArea.Height))
     {
@@ -70,6 +73,21 @@ internal sealed class SettingsDialog : WidgetDialog
             AutomationProperties.SetAutomationId(location, "ProgramLocationButton");
             Configure(location, (_, _) => host.ChooseProgramLocation(this));
         }
+        if (host.CanConfigureStartup)
+        {
+            Fields.Children.Add(Text("启动", 19));
+            AutomationProperties.SetAutomationId(startup, "StartWithWindows");
+            startup.Margin = new Thickness(0, 5, 0, 0);
+            startup.SetResourceReference(Control.ForegroundProperty, "TextBrush");
+            startup.Checked += Startup_Changed;
+            startup.Unchecked += Startup_Changed;
+            Fields.Children.Add(startup);
+            startupStatus.Margin = new Thickness(0, 5, 0, 0);
+            startupStatus.TextWrapping = TextWrapping.Wrap;
+            startupStatus.SetResourceReference(TextBlock.ForegroundProperty, "TextBrush");
+            Fields.Children.Add(startupStatus);
+            LoadStartupState();
+        }
         ActionButton("关闭", (_, _) => Close()).IsCancel = true;
         Closed += (_, _) => lifetime.Cancel();
         RefreshButtons();
@@ -94,6 +112,50 @@ internal sealed class SettingsDialog : WidgetDialog
         recheck.Visibility = displayedUpdate == null ? Visibility.Collapsed : Visibility.Visible;
     }
 
+    private void LoadStartupState()
+    {
+        try
+        {
+            SetStartupChecked(StartupRegistration.IsEnabled(Environment.ProcessPath!));
+            startup.IsEnabled = true;
+        }
+        catch (Exception ex)
+        {
+            SetStartupChecked(false);
+            startup.IsEnabled = false;
+            startupStatus.Text = "无法读取开机启动状态，请重新打开设置后重试。 " + MainWindow.ErrorText(ex);
+        }
+    }
+
+    private void SetStartupChecked(bool? value)
+    {
+        settingStartup = true;
+        try { startup.IsChecked = value; }
+        finally { settingStartup = false; }
+    }
+
+    private void Startup_Changed(object sender, RoutedEventArgs e)
+    {
+        if (settingStartup) return;
+        bool enable = startup.IsChecked == true;
+        try
+        {
+            StartupRegistration.SetEnabled(Environment.ProcessPath!, enable);
+            startupStatus.Text = enable ? "已启用登录 Windows 时自动启动。" : "已取消登录 Windows 时自动启动。";
+            return;
+        }
+        catch (Exception ex)
+        {
+            startupStatus.Text = (enable ? "无法启用登录 Windows 时自动启动。 " : "无法取消登录 Windows 时自动启动。 ") +
+                MainWindow.ErrorText(ex);
+        }
+        try { SetStartupChecked(StartupRegistration.IsEnabled(Environment.ProcessPath!)); }
+        catch (Exception ex)
+        {
+            startup.IsEnabled = false;
+            startupStatus.Text += " 无法确认当前状态，请重新打开设置后重试。 " + MainWindow.ErrorText(ex);
+        }
+    }
     private async void Account_Click(object sender, RoutedEventArgs e)
     {
         if (working) return;

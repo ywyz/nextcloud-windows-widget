@@ -68,6 +68,7 @@ public partial class MainWindow : Window
     private ReleaseInfo? release;
     internal Version? AvailableVersion => release?.Version;
     internal string DataDirectory => preferences.DirectoryPath;
+    internal bool CanConfigureStartup => !smoke && maintainDesktopShortcut && PortableLocation.IsBundled;
     internal bool CanChooseProgramLocation => !smoke && PortableLocation.IsBundled &&
         (maintainDesktopShortcut || ((App)Application.Current).CustomProfile != null);
 
