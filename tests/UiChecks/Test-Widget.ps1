@@ -71,8 +71,17 @@ function Named($scope, [string]$name) {
 }
 function Window([string]$name) {
     Await $name {
-        $handle = [WidgetTestWindows]::Find($process.Id, $name)
-        if ($handle -ne [IntPtr]::Zero) { $ui::FromHandle($handle) }
+        if ($name -eq 'Nextcloud 小窗') {
+            $process.Refresh()
+            $handle = $process.MainWindowHandle
+        } else { $handle = [WidgetTestWindows]::Find($process.Id, $name) }
+        if ($handle -ne [IntPtr]::Zero) {
+            $view = $ui::FromHandle($handle)
+            if ($view.Current.Name -eq $name -and ($name -eq '选择小窗程序的存放文件夹' -or
+                ($view.Current.FrameworkId -eq 'WPF' -and $null -ne $view.FindFirst($tree, [Windows.Automation.Condition]::TrueCondition)))) {
+                $view
+            }
+        }
     }
 }
 function Click($control) { $control.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke() }
