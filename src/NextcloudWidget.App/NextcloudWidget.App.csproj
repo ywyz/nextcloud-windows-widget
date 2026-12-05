@@ -6,6 +6,10 @@
     <UseWindowsForms>true</UseWindowsForms>
     <AssemblyName>NextcloudWidget-win-x64</AssemblyName>
     <ApplicationIcon>Assets/Widget.ico</ApplicationIcon>
+    <AssemblyTitle>Nextcloud 桌面小窗</AssemblyTitle>
+    <Description>本软件按现状提供。完整免责声明见「设置 → 关于」，版本改动见「设置 → 软件更新 → 查看更新说明」。</Description>
+    <Copyright>Copyright © 2026 ywyz</Copyright>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <RootNamespace>NextcloudWidget.App</RootNamespace>
     <ImplicitUsings>disable</ImplicitUsings>
     <Nullable>enable</Nullable>

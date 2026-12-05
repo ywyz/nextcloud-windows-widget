@@ -170,6 +170,22 @@ try {
 
     Click (Item $main 'SettingsButton')
     $settings = Window '设置'
+    $notes = Await 'release notes button' { Item $settings 'ReleaseNotesButton' }
+    $expectedNotes = if ((Item $settings 'UpdateAction').Current.Name -match '^安装 (\d+\.\d+\.\d+)$') { "查看 $($Matches[1]) 更新说明" } else { '查看更新说明' }
+    if ($notes.Current.Name -ne $expectedNotes -or !$notes.Current.IsEnabled) { throw 'Release notes are unavailable.' }
+    if (!(Named $settings '小窗每天自动检查一次稳定版。你也可以点击「检查更新」立即检查。点击「查看更新说明」可阅读每个版本的新增功能、修复内容和升级注意事项。')) {
+        throw 'The software update instructions are missing.'
+    }
+    Click (Item $settings 'AboutButton')
+    $about = Window '关于'
+    foreach ($label in @('版权说明','免责声明',
+        'Copyright © 2026 ywyz。本软件由 ywyz 独立开发，用于在 Windows 上管理 Nextcloud 待办和阅读邮件。Nextcloud 是 Nextcloud GmbH 的商标。',
+        '本软件按现状提供。开发者无法保证每次同步都能成功，也无法保证软件适用于所有服务器配置。请备份重要数据，尤其是在断开账户前，请先确认离线修改已同步。对于因使用本软件造成的数据丢失或其他损失，开发者仅在适用法律允许的范围内免责。')) {
+        if (!(Named $about $label)) { throw "Missing About text: $label" }
+    }
+    Click (Named $about '关闭')
+    $null = Await 'return from About' { $settings.Current.IsEnabled }
+    Write-Output 'PASS release history entry, update instructions, copyright and disclaimer'
     $translation = Await 'translation configuration button' { Item $settings 'TranslationSettingsButton' }
     if (Item $settings 'StartWithWindows') { throw 'StartWithWindows is offered for a custom profile.' }
     Click $translation
