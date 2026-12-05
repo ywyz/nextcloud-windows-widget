@@ -27,9 +27,19 @@
 
 ## 更新
 
-应用每天检查 GitHub 稳定 Release，也可以从设置中手动检查。默认通过 `github.ywyz.tech` 检查和下载。设置中会显示当前线路、下载量、总大小和速度。加速器传输中断时会先重试，支持分段请求时从断点继续，加速线路仍不可用时才切换 GitHub 直连。可以取消下载后再试。
+应用每天检查一次稳定版，也可以在「设置 → 软件更新」中点击「检查更新」。点击「查看更新说明」可浏览[历次发布记录](https://github.com/ywyz/nextcloud-windows-widget/releases)。发现新版时，按钮会带上版本号，点击即可在安装前查看该版本的改动。
+
+默认通过 `github.ywyz.tech` 检查和下载。设置中会显示当前线路、下载量、总大小和速度。加速器传输中断时会先重试，支持分段请求时从断点继续，加速线路仍不可用时才切换 GitHub 直连。可以取消下载后再试。
 
 下载完成后，程序会校验安装包的 SHA-256、Authenticode 发布者和版本，再替换 EXE。新版确认启动成功后移除旧版备份。请保留程序所在目录的写入权限。
+
+## 版权与免责声明
+
+Copyright © 2026 ywyz。本软件由 ywyz 独立开发，用于在 Windows 上管理 Nextcloud 待办和阅读邮件。Nextcloud 是 Nextcloud GmbH 的商标。
+
+本软件按现状提供。开发者无法保证每次同步都能成功，也无法保证软件适用于所有服务器配置。请备份重要数据，尤其是在断开账户前，请先确认离线修改已同步。对于因使用本软件造成的数据丢失或其他损失，开发者仅在适用法律允许的范围内免责。
+
+在「设置 → 关于」可阅读以上说明。右键点击 EXE，打开「属性 → 详细信息」，可查看版权署名、产品版本及说明入口。
 
 ## 从源码构建
 
@@ -46,6 +56,6 @@ dotnet publish src/NextcloudWidget.App -c Release -r win-x64 --self-contained tr
 
 隔离集成测试使用 WSL Ubuntu、Docker、Nextcloud Tasks、Mail 和 GreenMail。运行 `bash tests/Integration/run-live.sh /mnt/c/path/to/dotnet.exe`，传入 Windows SDK 的实际路径。测试使用临时账户与独立容器。
 
-在 Windows 桌面运行 `./tests/UiChecks/Test-Widget.ps1 -Executable 路径/NextcloudWidget-win-x64.exe` 可验证快速新增、主题切换、邮件批量操作和翻译。此项测试需要 PowerShell 7.4+ 和 Python 3，使用独立的离线账户及本机模拟翻译服务。
+在 Windows 桌面运行 `./tests/UiChecks/Test-Widget.ps1 -Executable 路径/NextcloudWidget-win-x64.exe` 可验证快速新增、主题切换、关于窗口、更新说明入口、邮件批量操作和翻译。此项测试需要 PowerShell 7.4+ 和 Python 3，使用独立的离线账户及本机模拟翻译服务。
 
 正式包由 `scripts/Build-Release.ps1` 在签名机器上生成。脚本要求 PowerShell 7.4+、Windows SDK SignTool，以及与程序内置公钥匹配的代码签名证书。GitHub Release 附带 EXE、校验和、更新清单及其分离签名。
