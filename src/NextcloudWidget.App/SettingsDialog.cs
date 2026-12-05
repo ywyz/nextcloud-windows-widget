@@ -14,6 +14,7 @@ internal sealed class SettingsDialog : WidgetDialog
     private readonly Button account = new();
     private readonly Button reauthorize = new();
     private readonly Button update = new();
+    private readonly Button releaseNotes = new();
     private readonly Button recheck = new();
     private readonly Button location = new() { Content = "更改程序存放位置…" };
     private readonly Button translation = new() { Content = "配置翻译模型…" };
@@ -21,6 +22,7 @@ internal sealed class SettingsDialog : WidgetDialog
     private readonly CheckBox startup = new() { Content = "登录 Windows 时自动启动小窗" };
     private readonly TextBlock startupStatus = Text("");
     private readonly TextBlock updateStatus = Text("");
+    private readonly TextBlock releaseNotesStatus = Text("", 12);
     private readonly TextBlock transferDetails = Text("", 12);
     private readonly ProgressBar updateProgress = new() { Minimum = 0, Maximum = 100, Height = 7,
         Margin = new Thickness(0, 0, 0, 5), Visibility = Visibility.Collapsed };
@@ -52,19 +54,25 @@ internal sealed class SettingsDialog : WidgetDialog
         var updateButtons = new WrapPanel();
         Fields.Children.Add(updateButtons);
         Configure(update, Update_Click, updateButtons);
+        Configure(releaseNotes, ReleaseNotes_Click, updateButtons);
         Configure(recheck, Update_Click, updateButtons);
         Configure(cancelUpdate, CancelUpdate_Click, updateButtons);
         recheck.Content = "重新检查更新";
+        releaseNotesStatus.Margin = new Thickness(0, 4, 0, 0);
+        releaseNotesStatus.Visibility = Visibility.Collapsed;
         updateStatus.Margin = new Thickness(0, 6, 0, 5);
         updateStatus.Visibility = transferDetails.Visibility = Visibility.Collapsed;
         foreach (var (control, id) in new (FrameworkElement, string)[] {
-            (update, "UpdateAction"), (recheck, "RecheckUpdate"), (cancelUpdate, "CancelUpdate"),
-            (updateStatus, "UpdateStatus"), (updateProgress, "UpdateProgress"), (transferDetails, "UpdateTransfer") })
+            (update, "UpdateAction"), (releaseNotes, "ReleaseNotesButton"), (recheck, "RecheckUpdate"),
+            (cancelUpdate, "CancelUpdate"), (updateStatus, "UpdateStatus"), (updateProgress, "UpdateProgress"),
+            (transferDetails, "UpdateTransfer") })
             AutomationProperties.SetAutomationId(control, id);
         AutomationProperties.SetName(updateProgress, "更新进度");
+        Fields.Children.Add(releaseNotesStatus);
         Fields.Children.Add(updateStatus);
         Fields.Children.Add(updateProgress);
         Fields.Children.Add(transferDetails);
+        Fields.Children.Add(Text(AboutDialog.UpdateInstructions));
         Fields.Children.Add(Text("存放位置", 19));
         Fields.Children.Add(Text($"数据目录　{host.DataDirectory}"));
         if (host.CanChooseProgramLocation)
@@ -88,6 +96,8 @@ internal sealed class SettingsDialog : WidgetDialog
             Fields.Children.Add(startupStatus);
             LoadStartupState();
         }
+        var about = ActionButton("关于", (_, _) => new AboutDialog(this).ShowDialog());
+        AutomationProperties.SetAutomationId(about, "AboutButton");
         ActionButton("关闭", (_, _) => Close()).IsCancel = true;
         Closed += (_, _) => lifetime.Cancel();
         RefreshButtons();
@@ -101,7 +111,7 @@ internal sealed class SettingsDialog : WidgetDialog
         button.Click += click;
         (parent ?? Fields).Children.Add(button);
     }
-    private void RefreshButtons()
+    internal void RefreshButtons()
     {
         address.IsReadOnly = service.IsConnected || working;
         account.Content = service.IsConnected ? "断开并清除此账户缓存" : "在浏览器中授权";
@@ -109,6 +119,8 @@ internal sealed class SettingsDialog : WidgetDialog
         reauthorize.Visibility = service.IsConnected ? Visibility.Visible : Visibility.Collapsed;
         displayedUpdate = host.AvailableVersion;
         update.Content = displayedUpdate == null ? "检查更新" : $"安装 {displayedUpdate.ToString(3)}";
+        releaseNotes.Content = displayedUpdate == null
+            ? "查看更新说明" : $"查看 {displayedUpdate.ToString(3)} 更新说明";
         recheck.Visibility = displayedUpdate == null ? Visibility.Collapsed : Visibility.Visible;
     }
 
@@ -209,6 +221,23 @@ internal sealed class SettingsDialog : WidgetDialog
         catch (OperationCanceledException) { if (!lifetime.IsCancellationRequested) feedback.Text = "授权超时，请重试。"; }
         catch (Exception ex) { feedback.Text = "重新授权失败。 " + MainWindow.ErrorText(ex); }
         finally { working = false; RefreshButtons(); }
+    }
+
+    private void ReleaseNotes_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            Process.Start(new ProcessStartInfo(ReleaseInfo.ReleaseNotesUrl(displayedUpdate)) { UseShellExecute = true });
+            releaseNotesStatus.Text = "";
+            releaseNotesStatus.Visibility = Visibility.Collapsed;
+        }
+        catch (Exception ex)
+        {
+            releaseNotesStatus.Text = "无法在默认浏览器中打开更新说明，请检查默认浏览器设置后重试。 " +
+                MainWindow.ErrorText(ex);
+            releaseNotesStatus.Visibility = Visibility.Visible;
+            releaseNotesStatus.BringIntoView();
+        }
     }
 
     private async void Update_Click(object sender, RoutedEventArgs e)

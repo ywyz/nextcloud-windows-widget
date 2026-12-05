@@ -12,6 +12,8 @@ public sealed class ReleaseInfo
     public const string Asset = "NextcloudWidget-win-x64.exe";
     internal const string Repository = "https://github.com/ywyz/nextcloud-windows-widget";
     internal string DownloadUrl => $"{Repository}/releases/download/v{Version}/{Asset}";
+    public static string ReleaseNotesUrl(Version? version = null) =>
+        version == null ? $"{Repository}/releases" : $"{Repository}/releases/tag/v{version.ToString(3)}";
 
     private ReleaseInfo(Version version, long size, string sha256) =>
         (Version, Size, Sha256) = (version, size, sha256);

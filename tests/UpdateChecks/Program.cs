@@ -19,6 +19,9 @@ static async Task RejectAsync(Func<Task> action)
 
 var sample = Encoding.UTF8.GetBytes("""{"product":"Nextcloud Windows Widget","version":"0.1.0","asset":"NextcloudWidget-win-x64.exe","size":10,"sha256":"0000000000000000000000000000000000000000000000000000000000000000"}""");
 Assert(ReleaseInfo.Parse(sample).Version == new Version(0,1,0), "version");
+const string releaseHistory = "https://github.com/ywyz/nextcloud-windows-widget/releases";
+Assert(ReleaseInfo.ReleaseNotesUrl(null) == releaseHistory, "release history URL");
+Assert(ReleaseInfo.ReleaseNotesUrl(ReleaseInfo.Parse(sample).Version) == releaseHistory + "/tag/v0.1.0", "release tag URL");
 using var key = RSA.Create(2048);
 var request = new CertificateRequest("CN=Ephemeral QA", key, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
 using var untrusted = request.CreateSelfSigned(DateTimeOffset.UtcNow.AddMinutes(-1), DateTimeOffset.UtcNow.AddDays(1));

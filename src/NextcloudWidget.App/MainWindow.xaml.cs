@@ -628,6 +628,7 @@ public partial class MainWindow : Window
                 ? updates.CheckAsync(ct) : updates.CheckAsync(progress, ct), ct);
             ct.ThrowIfCancellationRequested();
             release = candidate;
+            settings?.RefreshButtons();
             preferences.Set(preferences.State with { LastUpdateCheck = DateTimeOffset.UtcNow });
             UpdateSettingsLabel();
             if (tray != null) tray.Text = release == null ? "Nextcloud 小窗" : $"Nextcloud 小窗 · 有新版本 {release.Version}";
